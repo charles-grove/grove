@@ -1,0 +1,38 @@
+{
+  "name": "grove",
+  "version": "1.0.0",
+  "description": "Everyday AI tools that learn from corrections, with receipts sealed on Robinhood Chain.",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "dev": "vite",
+    "build": "vite build",
+    "test:ui": "vite build && node test/ui.mjs && node test/ui2.mjs && node test/ui3.mjs && node test/ui4.mjs && node test/ui5.mjs && node test/ui6.mjs",
+    "engine": "node server/index.js",
+    "start": "npm run build && node server/index.js"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "devDependencies": {
+    "@fontsource-variable/mona-sans": "^5.3.1",
+    "@iconify-json/logos": "^1.2.21",
+    "playwright-core": "^1.66.1",
+    "potrace": "^2.1.8",
+    "sharp": "^0.35.6",
+    "three": "^0.188.0",
+    "vite": "^8.4.5"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@fontsource-variable/source-serif-4": "^5.3.2",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "dompurify": "^3.5.2",
+    "marked": "^18.4.4",
+    "unpdf": "^3.1.0",
+    "viem": "^2.58.15",
+    "zod": "^4.6.7"
+  },
+  "homepage": "https://grovely.xyz",
+  "private": true
+}

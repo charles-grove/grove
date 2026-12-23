@@ -1,0 +1,22 @@
+[Unit]
+Description=Grove (site, app and engines for grovely.xyz)
+After=network-online.target
+Wants=network-online.target
+[Service]
+User=grove
+WorkingDirectory=/opt/grove
+Environment=GROVE_MODE=hosted NODE_ENV=production HOST=127.0.0.1 PORT=5992 GROVE_DATA=/opt/grove/data
+# optional: a shared ANTHROPIC_API_KEY, spending limits, a paid RPC
+EnvironmentFile=-/etc/grove/engine.env
+ExecStart=/usr/bin/node --max-old-space-size=200 server/index.js
+Restart=always
+RestartSec=5
+MemoryMax=320M
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/grove/data
+UMask=0077
+ProtectHome=true
+PrivateTmp=true
+[Install]
+WantedBy=multi-user.target

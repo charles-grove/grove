@@ -1,0 +1,24 @@
+node_modules
+dist
+ref
+data
+.env
+contracts/out
+contracts/cache
+
+# launch content and artwork scratch work
+social
+tools/m.mjs
+tools/p2.mjs
+tools/p3.mjs
+tools/patch.mjs
+tools/info.mjs
+tools/crop.mjs
+tools/shot.mjs
+tools/trace.mjs
+tools/assets.mjs
+tools/tiles.mjs
+tools/meadow.mjs
+tools/logo.mjs
+tools/posts.mjs
+tools/social.mjs
