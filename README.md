@@ -6,6 +6,8 @@
 
 <p align="center"><a href="https://grovely.xyz">Website</a> · <a href="https://grovely.xyz/app">Open Studio</a> · <a href="https://x.com/grovelyai">X</a></p>
 
+<p align="center"><b>$GROVE</b> on Robinhood Chain (chain ID 4663)<br><code>0xf338Dc2f2A71A48849BA5EE1e24F22f760Bc0232</code></p>
+
 Grove is an open source workspace for everyday AI jobs: checking a message for scams, explaining a letter, writing a reply, asking your own documents. When an answer misses, you correct it once. Grove turns the correction into a lesson, rewrites the tool's instructions, and keeps the new version only if it beats the old one on lessons it has not seen. Accepted answers get a receipt that can be sealed on Robinhood Chain and checked by anyone.
 
 ## Features
@@ -52,7 +54,7 @@ cargo run -- path/to/grove-proof.json
 
 It checks the text against the receipt, the receipt against the sealed batch, the contract's code against this repository, and then asks the chain when the batch was sealed and by whom. A proof shows that a wallet had an exact text no later than a given time. It does not show that the answer is correct.
 
-GroveProofs is deployed through a public factory at [`0x2704Af4681b8568Fa6C3A1c7D9d6dC2FC7396d4e`](https://robinhoodchain.blockscout.com/address/0x2704Af4681b8568Fa6C3A1c7D9d6dC2FC7396d4e). This is the seal contract, not a token.
+GroveProofs is deployed through a public factory at [`0x2704Af4681b8568Fa6C3A1c7D9d6dC2FC7396d4e`](https://robinhoodchain.blockscout.com/address/0x2704Af4681b8568Fa6C3A1c7D9d6dC2FC7396d4e). This is the seal contract, not the $GROVE token.
 
 ## Development
 
