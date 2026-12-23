@@ -36,3 +36,7 @@ Open Settings and add a Claude API key. It stays in the browser. To give everyon
 - Update the site: `bash deploy/deploy.sh root@SERVER` (keeps visitors' data, restarts only Grove)
 - Turn on HTTPS once the domain is public: `bash deploy/https.sh root@SERVER`
 - Optional settings go in `/etc/grove/engine.env` on the server (shared AI key, spending limits), then `systemctl restart grove`
+
+## License
+
+[MIT](LICENSE)
