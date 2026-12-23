@@ -18,7 +18,7 @@ import { commit, leafOf, tree } from '../shared/proof.js';
 
 const fail = (status, message, code) => { throw Object.assign(new Error(message), { status, code }); };
 const J = JSON.stringify, P = s => (s == null ? null : JSON.parse(s));
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain; charset=utf-8' };
 const MAX_INPUT = 60_000, MAX_DOC = 600_000, MAX_BODY = 14e6, WHOLE = 40_000;
 
 const NewTool = z.object({ name: z.string().describe('2 to 4 words'), about: z.string().describe('What it does, one short sentence'), fields: z.array(z.object({ label: z.string(), hint: z.string(), big: z.boolean().describe('true for long pasted text') })).describe('1 to 3 inputs'), playbook: z.string().describe('Instructions for the AI, under 200 words') });
@@ -331,7 +331,7 @@ export function createApp({ db = openDb(':memory:'), ai, chain, chains = [chain]
   function file(req, res, url) {
     if (!dist) fail(404, 'Not found.'); let p; try { p = decodeURIComponent(url.pathname); } catch { fail(400, 'Bad address.'); }
     let f = path.join(dist, p === '/' ? 'index.html' : p === '/app' ? 'app.html' : p === '/admin' ? 'admin.html' : p); if (!f.startsWith(dist + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile()) fail(404, 'Not found.');
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] ?? 'application/octet-stream', 'Cache-Control': p.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache' }); if (path.basename(f) === 'index.html') return res.end(admin.page(fs.readFileSync(f, 'utf8'))); fs.createReadStream(f).pipe(res);
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] ?? 'application/octet-stream', 'Cache-Control': p.startsWith('/_next/static/') ? 'public, max-age=31536000, immutable' : 'no-cache' }); if (path.basename(f) === 'index.html') return res.end(admin.page(fs.readFileSync(f, 'utf8'))); fs.createReadStream(f).pipe(res);
   }
   const server = http.createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff'); res.setHeader('X-Frame-Options', 'DENY'); res.setHeader('Referrer-Policy', 'same-origin');

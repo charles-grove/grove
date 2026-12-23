@@ -9,7 +9,7 @@ const device = async cookies => { const c = await b.newContext({ viewport: { wid
 const go = async (p, v) => { await p.click(`nav [href="#${v}"]`); await p.waitForFunction(v => document.body.dataset.view === v, v); await nap(150); }, look = p => p.evaluate(() => { dispatchEvent(new Event('focus')); });
 const api = (p, m, u, d) => p.evaluate(async ([m, u, d]) => { const r = await fetch('/api' + u, { method: m, headers: { 'x-grove': '1' }, body: d && JSON.stringify(d) }); const t = await r.text(); return r.headers.get('content-type').includes('event') ? JSON.parse(t.trim().split('\n\n').filter(l => l.startsWith('data')).at(-1).slice(6)) : JSON.parse(t); }, [m, u, d]);
 try {
-  const a = await device(); await a.goto(base + '/app.html'); await a.waitForSelector('.obj'); const z = await device(await a.context().cookies()); await z.goto(base + '/app.html'); await z.waitForSelector('.obj');
+  const a = await device(); await a.goto(base + '/app'); await a.waitForSelector('.obj'); const z = await device(await a.context().cookies()); await z.goto(base + '/app'); await z.waitForSelector('.obj');
 
   await go(z, 'memory'); await api(a, 'POST', '/docs', { name: 'Kontrak rumah', text: 'x' }); await z.waitForSelector('text=Kontrak rumah'); console.log('memory arrives by itself ok');
   await z.fill('#q', 'pertanyaan belum selesai'); await api(a, 'POST', '/docs', { name: 'Dokumen kedua', text: 'y' }); await look(z); await nap(600); assert.equal(await z.inputValue('#q'), 'pertanyaan belum selesai'); await z.fill('#q', ''); await z.evaluate(() => document.activeElement.blur()); await look(z); await z.waitForSelector('text=Dokumen kedua'); console.log('half-typed text is kept, news comes after ok');

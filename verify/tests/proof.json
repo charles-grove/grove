@@ -1,0 +1,28 @@
+{
+  "grove": 1,
+  "receipt": {
+    "v": 1,
+    "id": "6887433c-fd5b-4559-9478-4a0abf8298c8",
+    "tool": "reply",
+    "playbook": "0xabaf41c9ef063ad7e79e3f636ec65970de1d598148074c18323e6acda8bfc279",
+    "playbookVersion": 2,
+    "model": "stand-in",
+    "edited": true,
+    "input": "0xcfd42a8311dc58687ffaaaabe8e9522f64ba031440c88e3e63fedc5ed3e2de4e",
+    "output": "0xc652451ee095bc633cf9e6576aaf0172aaa5e626d1ee6ad9b42fd4ea72636423",
+    "acceptedAt": "2026-12-23T10:54:47.157Z"
+  },
+  "salt": "21b348f8ecc3486180f7aed8ae63bd26",
+  "input": "{\"message\":\"Can we meet?\"}",
+  "output": "Tuesday works.",
+  "seal": {
+    "chain": 31337,
+    "contract": "0x2704Af4681b8568Fa6C3A1c7D9d6dC2FC7396d4e",
+    "by": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+    "tx": "0x1cf42b6d4fbe2d9de9835a433cd408fbcdc9aa33746a88a2db7a8a5b33a5a002",
+    "root": "0xe28f445f37a793126ac3f6511fa696a4ce16d861e8978b4626ded17688573e7c",
+    "proof": [
+      "0xd1066550983610cacafe152f342e0e6cf743e1b2c0c412eaafcf61671f347d46"
+    ]
+  }
+}

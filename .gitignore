@@ -22,3 +22,11 @@ tools/meadow.mjs
 tools/logo.mjs
 tools/posts.mjs
 tools/social.mjs
+tools/props-hi.mjs
+tools/reel.mjs
+tools/launchday.mjs
+tools/after.mjs
+.next
+*.tsbuildinfo
+next-env.d.ts
+verify/target

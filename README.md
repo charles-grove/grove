@@ -2,42 +2,82 @@
 
 <h1 align="center">Grove</h1>
 
-<p align="center"><a href="https://grovely.xyz">Website</a> · <a href="https://x.com/grovelyai">X</a></p>
+<p align="center">AI tools that learn from your corrections, with proof of the work you accept.</p>
 
-Everyday AI tools that learn from corrections, with receipts sealed on Robinhood Chain.
+<p align="center"><a href="https://grovely.xyz">Website</a> · <a href="https://grovely.xyz/app">Open Studio</a> · <a href="https://x.com/grovelyai">X</a></p>
 
-On Windows, double-click `Grove.cmd`. Or:
+Grove is an open source workspace for everyday AI jobs: checking a message for scams, explaining a letter, writing a reply, asking your own documents. When an answer misses, you correct it once. Grove turns the correction into a lesson, rewrites the tool's instructions, and keeps the new version only if it beats the old one on lessons it has not seen. Accepted answers get a receipt that can be sealed on Robinhood Chain and checked by anyone.
 
-    npm install
-    npm start                 # builds, then runs everything on http://localhost:8787/app.html
+## Features
 
-Open Settings and add a Claude API key. It stays in the browser. To give everyone on this server a shared key instead, copy `.env.example` to `.env` and fill it in, or run `ant auth login` (ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart).
+- **Studio.** 11 focused tools, plus tools you describe in a sentence.
+- **Assistant.** Works with your tools, your documents, the web and MCP servers. It asks before it changes anything outside the chat.
+- **Evolve.** Learns from corrections, with an exam before any new version goes live. Every version can be read and undone.
+- **Memory.** Answers from your own files, with the exact source passage.
+- **Build.** Turns a description or a picture into a working web page.
+- **Proof.** Salted receipts, Merkle batches and a contract with no owner and no funds.
+- **Your own key.** The Claude API key stays in the browser and is never written to the database.
+
+## How it is built
+
+| Part | Where | Language |
+|---|---|---|
+| Website, app and owner panel | `app/`, `components/`, `lib/` | TypeScript, Next.js, React |
+| Engine: tools, assistant, learning loop, routines | `server/`, `shared/` | JavaScript, Node.js, SQLite |
+| Seal contract | `contracts/` | Solidity, Foundry |
+| Independent proof checker | `verify/` | Rust |
+
+Next.js exports static files to `dist/`, and the engine serves them next to its API. One small process runs everything.
+
+## Quick start
+
+You need Node.js 22 or newer. On Windows, double-click `Grove.cmd`. Or:
+
+```sh
+git clone https://github.com/charles-grove/grove && cd grove
+npm install
+npm start        # builds, then opens on http://localhost:8787/app
+```
+
+Open **Settings** and add a Claude API key. To give everyone on one server a shared key instead, copy `.env.example` to `.env` and fill it in, or run `ant auth login` ([ant CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)).
+
+## Check a proof yourself
+
+The checker is written separately from the engine, so you do not have to trust Grove or its website:
+
+```sh
+cd verify
+cargo run -- path/to/grove-proof.json
+```
+
+It checks the text against the receipt, the receipt against the sealed batch, the contract's code against this repository, and then asks the chain when the batch was sealed and by whom. A proof shows that a wallet had an exact text no later than a given time. It does not show that the answer is correct.
+
+GroveProofs is deployed through a public factory at [`0x2704Af4681b8568Fa6C3A1c7D9d6dC2FC7396d4e`](https://robinhoodchain.blockscout.com/address/0x2704Af4681b8568Fa6C3A1c7D9d6dC2FC7396d4e). This is the seal contract, not a token.
+
+## Development
 
 | Command | What it does |
 |---|---|
-| `npm run engine` | Engine only. Use with `npm run dev` while changing the site |
+| `npm run dev` | The site with live reload. Run `npm run engine` next to it |
+| `npm run types` | Type check |
 | `npm test` | Engine tests |
-| `npm run test:ui` | Clicks through the whole app in Chrome (needs Foundry, and internet for the private copy of mainnet) |
+| `npm run test:ui` | Clicks through the whole app in Chrome. Needs Foundry, and internet for a private copy of mainnet |
 | `cd contracts && forge test` | Contract tests |
+| `cd verify && cargo test` | Proof checker tests |
 
-- `server/ai.js` is the only file that talks to a model. Default: `claude-opus-5-6`, change with `GROVE_MODEL`.
-- `server/tools.js` holds the Studio tools. `server/evolve.js` is the self-improvement loop.
-- `contracts/src/GroveProofs.sol` stores Merkle roots. No owner, no funds, not upgradeable. Put it on chain from the Proof page. `node tools/launch.mjs` can do it too, from a throwaway wallet kept in `data/deployer.json`. It is deployed through a public factory, so its address is `0x2704Af4681b8568Fa6C3A1c7D9d6dC2FC7396d4e` on every network and Grove finds it by itself.
+- `server/ai.js` is the only file that talks to a model. The default is `claude-opus-5-6`; change it with `GROVE_MODEL`.
 - After changing the contract, run `forge build` and rebuild `shared/contract.json` from its output, including the new address. Seals on the old contract stay valid.
 - `tools/props.mjs` renders the desk objects and the clouds. Run it only to change the artwork.
-- `server/assistant.js` is the assistant loop. Anything that acts outside the chat waits for approval. `server/mcp.js` connects MCP servers, with a token or a browser sign-in.
-- `server/routines.js` runs scheduled jobs. With a shared server key they run in the engine. With a personal key they run from the open browser tab, because the engine never stores that key.
-- `GROVE_MODE=hosted` turns off MCP connections. Set it on any public server: connecting a program means running it on that machine.
-- All data is in `data/grove.db`. Back this file up: proof files need it.
-- A person's space is tied to a cookie. Linking a wallet in Settings lets them sign in again after clearing cookies or from another browser.
 
-## Public server (grovely.xyz)
+## Running a public server
 
-- Update the site: `bash deploy/deploy.sh root@SERVER` (keeps visitors' data, restarts only Grove)
-- Turn on HTTPS once the domain is public: `bash deploy/https.sh root@SERVER`
-- Optional settings go in `/etc/grove/engine.env` on the server (shared AI key, spending limits), then `systemctl restart grove`
-- The owner publishes the token contract address at `/admin`. Set `GROVE_ADMIN_PASSWORD` in `engine.env` to turn the panel on. Wrong passwords lock it for longer and longer, for everyone together. To unlock it early: `sqlite3 data/grove.db "DELETE FROM settings WHERE k='admin_miss'"`
+- `bash deploy/deploy.sh root@SERVER` updates the site, keeps visitors' data and restarts only Grove. `bash deploy/https.sh root@SERVER` turns on HTTPS once the domain is public.
+- `GROVE_MODE=hosted` turns off MCP connections. Always set it on a public server: connecting a program means running it on that machine.
+- Optional settings go in `/etc/grove/engine.env` (shared AI key, spending limits), then `systemctl restart grove`.
+- The owner publishes the token contract address at `/admin`. Set `GROVE_ADMIN_PASSWORD` to turn the panel on. Wrong passwords lock it for longer and longer, for everyone together. To unlock it early: `sqlite3 data/grove.db "DELETE FROM settings WHERE k='admin_miss'"`
+- All data is in `data/grove.db`. Back it up: proof files need it.
+- With a shared server key, routines run in the engine. With a personal key they run from the open browser tab, because the engine never stores that key.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Wallet logos come from [web3icons](https://github.com/0xa3k5/web3icons) (MIT) and [SVG Logos](https://github.com/gilbarbara/logos) (CC0), and belong to their owners.

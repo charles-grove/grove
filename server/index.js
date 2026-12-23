@@ -19,7 +19,7 @@ const { server, tick } = createApp({
   db: openDb(path.join(data, 'grove.db')), ai: createAI(), chains: ids.map(chainId => createChain({ chainId, rpc: E[`GROVE_RPC_${chainId}`] })), dist: path.join(root, 'dist'),
   capSpace: Number(E.GROVE_DAILY_USD_PER_PERSON || 2), capAll: Number(E.GROVE_DAILY_USD_TOTAL || 10), maxMb: Number(E.GROVE_MAX_MB || 3000), secure: E.NODE_ENV === 'production', adminPassword: E.GROVE_ADMIN_PASSWORD,
 });
-server.listen(port, local ? '127.0.0.1' : E.HOST || '127.0.0.1', () => { console.log(`Grove is running on http://localhost:${port}/app.html`); if (process.argv.includes('--open')) exec(process.platform === 'win32' ? `start "" http://localhost:${port}/app.html` : `${process.platform === 'darwin' ? 'open' : 'xdg-open'} http://localhost:${port}/app.html`); });
+server.listen(port, local ? '127.0.0.1' : E.HOST || '127.0.0.1', () => { console.log(`Grove is running on http://localhost:${port}/app`); if (process.argv.includes('--open')) exec(process.platform === 'win32' ? `start "" http://localhost:${port}/app` : `${process.platform === 'darwin' ? 'open' : 'xdg-open'} http://localhost:${port}/app`); });
 setInterval(tick, 30000).unref();
 server.on('error', e => { console.error(e.code === 'EADDRINUSE' ? `Port ${port} is already in use. Grove may be running already.` : e.message); process.exit(1); });
 for (const s of ['SIGINT', 'SIGTERM']) process.on(s, async () => { await mcp?.closeAll(); process.exit(0); });
