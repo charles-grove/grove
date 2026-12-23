@@ -2,7 +2,7 @@ import { createPublicClient, http, parseAbi, parseEventLogs, formatUnits, format
 import { CHAINS, ABI, FACTORY, SALT } from '../shared/proof.js';
 import contract from '../shared/contract.json' with { type: 'json' };
 
-const ERC20 = parseAbi(['event Transfer(address indexed from, address indexed to, uint256 value)', 'event Approval(address indexed owner, address indexed spender, uint256 value)', 'function symbol() view returns (string)', 'function decimals() view returns (uint8)']);
+const ERC20 = parseAbi(['event Transfer(address indexed from, address indexed to, uint256 value)', 'event Approval(address indexed owner, address indexed spender, uint256 value)', 'function symbol() view returns (string)', 'function name() view returns (string)', 'function totalSupply() view returns (uint256)', 'function decimals() view returns (uint8)']);
 // Networks where smart wallets can sign in. Kept short on purpose: a network run by a stranger could approve anything.
 const SMART = { 1: 'mainnet', 10: 'optimism', 56: 'bsc', 137: 'polygon', 8453: 'base', 42161: 'arbitrum', 43114: 'avalanche' };
 const bad = m => Object.assign(new Error(m), { status: 400 });
@@ -21,6 +21,15 @@ export function createChain({ chainId = 46630, rpc } = {}) {
         const [gas, price] = await Promise.all([client.estimateGas({ account: '0x000000000000000000000000000000000000dEaD', to: FACTORY, data: concat([SALT, contract.bytecode]) }), client.getGasPrice()]);
         return { state: 'none', address, cost: formatEther(gas * price) };
       } catch { return { state: 'offline', address }; }
+    },
+    /** What sits at an address, so the owner can see a wrong contract address before publishing it. */
+    async token(at) {
+      if (at.toLowerCase() === address.toLowerCase()) return { state: 'seal' };
+      try {
+        if (!await client.getCode({ address: at })) return { state: 'none' };
+        const [name, symbol, supply] = await Promise.all(['name', 'symbol', 'totalSupply'].map(functionName => client.readContract({ address: at, abi: ERC20, functionName }).catch(e => { if (e.name === 'ContractFunctionExecutionError' && !/HTTP|timed out|took too long/i.test(e.message)) return null; throw e; })));
+        return typeof symbol === 'string' && supply != null ? { state: 'token', name: String(name ?? '').slice(0, 80), symbol: symbol.slice(0, 40) } : { state: 'other' };
+      } catch { return { state: 'offline' }; }
     },
     /**
      * Checks a signed message and returns the name this wallet is known by, or ''. Ordinary wallets are the same on every network.

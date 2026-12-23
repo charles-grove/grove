@@ -36,6 +36,7 @@ Open Settings and add a Claude API key. It stays in the browser. To give everyon
 - Update the site: `bash deploy/deploy.sh root@SERVER` (keeps visitors' data, restarts only Grove)
 - Turn on HTTPS once the domain is public: `bash deploy/https.sh root@SERVER`
 - Optional settings go in `/etc/grove/engine.env` on the server (shared AI key, spending limits), then `systemctl restart grove`
+- The owner publishes the token contract address at `/admin`. Set `GROVE_ADMIN_PASSWORD` in `engine.env` to turn the panel on. Wrong passwords lock it for longer and longer, for everyone together. To unlock it early: `sqlite3 data/grove.db "DELETE FROM settings WHERE k='admin_miss'"`
 
 ## License
 

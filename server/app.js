@@ -12,6 +12,7 @@ import { evolve, estimate, MIN_LESSONS } from './evolve.js';
 import { AiError, MODELS, personalAI } from './ai.js';
 import { createAssistant } from './assistant.js';
 import { createRoutines } from './routines.js';
+import { createAdmin } from './admin.js';
 import { readConfig } from './mcp.js';
 import { commit, leafOf, tree } from '../shared/proof.js';
 
@@ -36,8 +37,9 @@ export function chunk(text, size = 1200) {
   return out;
 }
 
-export function createApp({ db = openDb(':memory:'), ai, chain, chains = [chain], dist, capSpace = 2, capAll = 10, secure = false, mcp = null, local = false, maxMb = 3000, personal = personalAI }) {
+export function createApp({ db = openDb(':memory:'), ai, chain, chains = [chain], dist, capSpace = 2, capAll = 10, secure = false, mcp = null, local = false, maxMb = 3000, personal = personalAI, adminPassword = '' }) {
   if (dist) dist = path.resolve(dist);
+  const admin = createAdmin({ db, password: adminPassword, secure, chain: chains.find(c => c.info.id === 4663) ?? chains[0] });
   const signing = new Map(), joining = new Map(), fresh = (map, k) => { for (const [i, x] of map) if (now() - x.at > 6e5) map.delete(i); const x = map.get(k); map.delete(k); return x; };
   if (mcp) mcp.onSave = (m, config) => db.run('UPDATE mcps SET config=? WHERE id=?', J(config), m);
   const busy = new Map(), evolving = new Map(), background = new Set();
@@ -310,6 +312,10 @@ export function createApp({ db = openDb(':memory:'), ai, chain, chains = [chain]
   function room(s, n) { const k = `${s}:${day()}`; if (!sent.has(k) && sent.size > 5000) sent.clear(); const t = (sent.get(k) ?? 0) + n; sent.set(k, t); if (t > 60e6) fail(429, 'You have saved a lot today. Try again tomorrow, or run Grove on your own computer.'); if (size() > maxMb) fail(507, 'This server is full right now. You can still read and download your work.'); }
   async function api(req, res, url) {
     if (local && mcp && req.method === 'GET' && url.pathname === '/api/mcps/callback') return joined(url, res);
+    if (url.pathname === '/api/ca' || /^\/api\/admin(\/|$)/.test(url.pathname)) {
+      if (req.method !== 'GET' && req.headers['x-grove'] !== '1') fail(403, 'Request blocked.');
+      const out = await admin.handle(req.method, url.pathname, req, res, readBody); res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(J(out));
+    }
     const hit = table.map(r => r.method === req.method && { r, m: url.pathname.match(r.re) }).find(x => x?.m); if (!hit) fail(404, 'Not found.');
     if (req.method !== 'GET' && req.headers['x-grove'] !== '1') fail(403, 'Request blocked.'); // other sites cannot send this header
     const s = space(req, res), body = req.method === 'GET' ? {} : await readBody(req), key = req.headers['x-ai-key'], mine = key ? personal(/^sk-ant-[\w-]{20,300}$/.test(key) ? key : fail(400, 'That does not look like a Claude API key. It starts with sk-ant-.'), req.headers['x-ai-model']) : ai;
@@ -324,8 +330,8 @@ export function createApp({ db = openDb(':memory:'), ai, chain, chains = [chain]
   }
   function file(req, res, url) {
     if (!dist) fail(404, 'Not found.'); let p; try { p = decodeURIComponent(url.pathname); } catch { fail(400, 'Bad address.'); }
-    let f = path.join(dist, p === '/' ? 'index.html' : p === '/app' ? 'app.html' : p); if (!f.startsWith(dist + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile()) fail(404, 'Not found.');
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] ?? 'application/octet-stream', 'Cache-Control': p.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache' }); fs.createReadStream(f).pipe(res);
+    let f = path.join(dist, p === '/' ? 'index.html' : p === '/app' ? 'app.html' : p === '/admin' ? 'admin.html' : p); if (!f.startsWith(dist + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile()) fail(404, 'Not found.');
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] ?? 'application/octet-stream', 'Cache-Control': p.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache' }); if (path.basename(f) === 'index.html') return res.end(admin.page(fs.readFileSync(f, 'utf8'))); fs.createReadStream(f).pipe(res);
   }
   const server = http.createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff'); res.setHeader('X-Frame-Options', 'DENY'); res.setHeader('Referrer-Policy', 'same-origin');

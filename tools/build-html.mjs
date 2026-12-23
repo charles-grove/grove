@@ -16,8 +16,7 @@ const cols={Work:[['Assistant','/app.html#assistant'],['Studio','/app.html#studi
 const f=d=>`<path fill="currentColor" fill-rule="evenodd" d="${d}"/>`;
 const gh='https://github.com/charles-grove/grove',ghi=`<svg viewBox="0 0 24 24" aria-hidden="true">${f('M12 .297c-6.630 0-12 5.373-12 12 0 5.303 3.438 9.800 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.040-.015-2.040-3.338.724-4.042-1.610-4.042-1.610C4.422 18.070 3.633 17.700 3.633 17.700c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.070 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.760-1.605-2.665-.3-5.466-1.332-5.466-5.930 0-1.310.465-2.380 1.235-3.220-.135-.303-.540-1.523.105-3.176 0 0 1.005-.322 3.300 1.230.960-.267 1.980-.399 3-.405 1.020.006 2.040.138 3 .405 2.280-1.552 3.285-1.230 3.285-1.230.645 1.653.240 2.873.120 3.176.765.840 1.230 1.910 1.230 3.220 0 4.610-2.805 5.625-5.475 5.920.420.360.810 1.096.810 2.220 0 1.606-.015 2.896-.015 3.286 0 .315.210.690.825.570C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12')}</svg>`;
 const x='https://x.com/grovelyai',xi=`<svg viewBox="0 0 24 24" aria-hidden="true">${f('M18.244 2.250h3.308l-7.227 8.260 8.502 11.240H16.170l-5.214-6.817L4.990 21.750H1.680l7.730-8.835L1.254 2.250H8.080l4.713 6.231zm-1.161 17.520h1.833L7.084 4.126H5.117z')}</svg>`;
-// The token address: put it in shared/token.json, then build. Until then the bar says where it will appear.
-const {ca}=JSON.parse(fs.readFileSync('shared/token.json'));if(ca&&!/^0x[0-9a-fA-F]{40}$/.test(ca))throw new Error('shared/token.json: that is not a contract address');
+// The token address is set at /admin and the server puts it into the bar.
 // windmills in reference px: hub x, hub y, base y, blade length, seconds per turn, start angle
 const mills=[[57,452,472,8,9,-20],[205,447,473,11,11,-15],[410,435,476,23,13,-12],[599,427,474,26,15,-22],[703,438,474,20,12,-32],[865,445,470,11,10,10],[1004,448,468,8,9,40]];
 fs.writeFileSync('index.html',`<!doctype html>
@@ -59,7 +58,7 @@ fs.writeFileSync('index.html',`<!doctype html>
   <h1><span class="hl h1a">Grow</span> ${dots} <span class="hl h1b">intelligence on</span> <span class="hl h1c">your own soil.</span></h1>
   <p class="lead">${ln(['Grove gives you an assistant, tools','and a memory that learn from you,','with proof of what you made.'])}</p>
   <div class="acts"><a class="btn red b1" href="/app.html?connect"><span>Start building</span></a><a class="btn white b2" href="/app.html#proof"><span>See the proof</span></a></div>
-  <div class="ca"><b><abbr title="Contract address">CA</abbr></b>${ca?`<code id="ca">${ca}</code><button id="cacopy" type="button" aria-label="Copy the contract address">Copy</button>`:'<span>Will be posted here at launch</span>'}</div>
+  <div class="ca"><b><abbr title="Contract address">CA</abbr></b><span>Will be posted here at launch</span></div>
   <p class="partners"><span>Runs on Claude, Robinhood Chain and MCP</span></p>
 </section>
 

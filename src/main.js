@@ -112,7 +112,9 @@ const onScroll = () => {
   if (Math.abs(y - lastY) > 4 || y === 0) { header.classList.toggle('up', y > focusSec.offsetTop - h * 2 && y > lastY); lastY = y; }
 };
 addEventListener('scroll', onScroll, { passive: true }); onScroll();
-const copy = $('#cacopy'); if (copy) copy.onclick = async () => { try { await navigator.clipboard.writeText($('#ca').textContent); copy.textContent = 'Copied'; } catch { getSelection().selectAllChildren($('#ca')); copy.textContent = 'Press Ctrl+C'; } setTimeout(() => { copy.textContent = 'Copy'; }, 1800); };
+/** The contract address. An open page picks it up within half a minute of being published. */
+const bar = $('.ca'), copyable = () => { const b = $('#cacopy'); if (b) b.onclick = async () => { try { await navigator.clipboard.writeText($('#ca').textContent); b.textContent = 'Copied'; } catch { getSelection().selectAllChildren($('#ca')); b.textContent = 'Press Ctrl+C'; } setTimeout(() => { b.textContent = 'Copy'; }, 1800); }; }; copyable();
+if (bar && !$('#ca')) { const look = async () => { if (document.hidden) return; const { ca } = await fetch('/api/ca').then(r => r.json(), () => ({})).catch(() => ({})); if (!/^0x[0-9a-fA-F]{40}$/.test(ca ?? '')) return; clearInterval(t); bar.querySelector('span').remove(); bar.insertAdjacentHTML('beforeend', `<code id="ca">${ca}</code><button id="cacopy" type="button" aria-label="Copy the contract address">Copy</button>`); copyable(); }, t = setInterval(look, 30000); }
 const menu = $('.menu'), nav = $('#nav');
 const setMenu = o => { nav.classList.toggle('open', o); menu.setAttribute('aria-expanded', o); menu.textContent = o ? 'Close' : 'Menu'; };
 menu.onclick = () => setMenu(!nav.classList.contains('open'));

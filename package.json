@@ -7,7 +7,7 @@
     "test": "node --test test/*.test.js",
     "dev": "vite",
     "build": "vite build",
-    "test:ui": "vite build && node test/ui.mjs && node test/ui2.mjs && node test/ui3.mjs && node test/ui4.mjs && node test/ui5.mjs && node test/ui6.mjs",
+    "test:ui": "vite build && node test/ui.mjs && node test/ui2.mjs && node test/ui3.mjs && node test/ui4.mjs && node test/ui5.mjs && node test/ui6.mjs && node test/ui7.mjs",
     "engine": "node server/index.js",
     "start": "npm run build && node server/index.js"
   },
